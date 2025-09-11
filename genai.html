@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>N-Queens Visual Solver</title>
+</head>
+<body style="margin:0; background:#0d1117; color:#e6edf3; font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;">
+
+  <!-- Sidebar -->
+  <nav class="sidebar" 
+       style="position:fixed;top:0;left:0;bottom:0;width:200px;background:#0b1016;
+              border-right:1px solid #2b323b;padding:18px 10px;display:flex;
+              flex-direction:column;gap:10px;z-index:1000;">
+    <a href="index.html" 
+       style="font-weight:800;letter-spacing:.4px;margin:4px 8px 12px;color:#e6edf3;
+              opacity:.9;text-decoration:none;display:block;">Thien Nguyen</a>
+    <a href="portfolio.html" style="color:#e6edf3;text-decoration:none;padding:8px 12px;
+              border-radius:8px;display:block;">Portfolio</a>
+    <a href="qualifications.html" style="color:#e6edf3;text-decoration:none;padding:8px 12px;
+              border-radius:8px;display:block;">Qualifications</a>
+    <a href="service.html" style="color:#e6edf3;text-decoration:none;padding:8px 12px;
+              border-radius:8px;display:block;">Services</a>
+  </nav>
+
+  <!-- Main content wrapper -->
+  <main class="main" style="margin-left:200px;padding:22px;">
+    <div class="wrap" style="max-width:920px;margin:0 auto;padding:28px 18px;">
+      <h1 style="font-size:clamp(1.6rem,3.5vw,2.2rem);text-align:center;margin-bottom:10px;">
+        N-Queens
+      </h1>
+      <p style="color:#9aa4af;text-align:center;margin-bottom:18px;">
+        Place <b>N</b> queens so none attack each other. Choose N, solve, then browse all solutions.
+      </p>
+
+      <div style="background:#0f141b;border:1px solid #2b323b;border-radius:14px;padding:16px;">
+        <!-- Top controls -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:12px;">
+          <label for="n" style="color:#9aa4af;">Board size N:</label>
+          <input id="n" type="number" min="4" max="16" value="8" 
+                 style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                        border-radius:8px;padding:10px 12px;font:inherit;" />
+          <button id="solve" 
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Solve
+          </button>
+          <div style="flex:1 1 0;"></div>
+          <button id="prev" disabled
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Prev
+          </button>
+          <button id="next" disabled
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Next
+          </button>
+          <button id="auto" disabled
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Auto
+          </button>
+          <button id="stop" disabled
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Stop
+          </button>
+          <select id="speed" title="Autoplay speed"
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;">
+            <option value="1200">Slow</option>
+            <option value="700" selected>Normal</option>
+            <option value="350">Fast</option>
+          </select>
+        </div>
+
+        <!-- Info chips -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px;">
+          <span style="border:1px solid #2b323b;border-radius:999px;padding:6px 10px;
+                       color:#9aa4af;background:rgba(255,255,255,.04);">
+            Solutions: <span id="count" style="color:#fff;">0</span>
+          </span>
+          <span style="border:1px solid #2b323b;border-radius:999px;padding:6px 10px;
+                       color:#9aa4af;background:rgba(255,255,255,.04);">
+            Showing: <span id="index" style="color:#fff;">0</span>
+          </span>
+          <span style="border:1px solid #2b323b;border-radius:999px;padding:6px 10px;
+                       color:#9aa4af;background:rgba(255,255,255,.04);">
+            N: <span id="nshow" style="color:#fff;">8</span>
+          </span>
+        </div>
+
+        <!-- Board -->
+        <div style="display:flex;justify-content:center;">
+          <div id="board" aria-live="polite" aria-label="N-Queens board"
+               style="--n:8;--size:min(80vw,540px);width:var(--size);height:var(--size);
+                      display:grid;grid-template-columns:repeat(var(--n),1fr);
+                      grid-template-rows:repeat(var(--n),1fr);border:1px solid #2b323b;
+                      border-radius:12px;overflow:hidden;background:#0b0f14;">
+          </div>
+        </div>
+
+        <!-- Bottom controls -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;">
+          <button id="clear"
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Clear
+          </button>
+          <button id="random" disabled
+                  style="background:#11161d;color:#e6edf3;border:1px solid #2b323b;
+                         border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer;">
+            Random Solution
+          </button>
+        </div>
+
+        <div style="color:#9aa4af;text-align:center;margin-top:10px;font-size:.95rem;">
+          Tip: N ≥ 4 has solutions. Larger N can take longer. This solver runs fully in your browser.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- JS logic (unchanged) -->
+  <script src="js/genai.js" defer></script>
+</body>
+</html>
